@@ -1,73 +1,71 @@
-# Project 2 – Exploratory Data Analysis
+# Forecasting Prices Linked to Commodities
 
-**CC3084 – Data Science**
-Universidad del Valle de Guatemala – Semester II, 2025
+Can past prices anticipate the next 48 trading days? This project compares **Random Forest, XGBoost and a GRU neural network** on eight financial series, using data from the [MITSUI&CO. Commodity Prediction Challenge](https://www.kaggle.com/competitions/mitsui-commodity-prediction-challenge) on Kaggle. An interactive dashboard shows the data and the forecasts.
 
-## Overview
+## Results
 
-This project develops an **Exploratory Data Analysis (EDA)** on a dataset from a Kaggle challenge, following these stages:
+Each model was tested on eight series over eight periods of 48 days, 64 cases in total. The baseline repeats the last known price.
 
-1. Problem definition
-2. Preliminary research
-3. Data preprocessing
-4. Exploratory analysis (descriptive statistics, visualizations, correlations, outliers, etc.)
-5. Conclusions and key findings
+| Model | Error relative to the baseline | Cases won (of 64) |
+|---|---|---|
+| Random Forest | 1.03 | 25 |
+| XGBoost | 1.10 | 23 |
+| GRU | 1.17 | 16 |
 
-The analysis serves as the foundation for subsequent predictive modeling phases.
+A value below 1 would mean that the model beats the baseline.
 
----
+- **Random Forest has the lowest average error**, by a small margin.
+- **No model beats the baseline on average.** This is consistent with the efficient market hypothesis: past prices alone say little about future ones.
+- **The most complex model is not the best one.** The GRU has the highest average error.
 
-## Project Objectives
+![Error of each model relative to the baseline, by series](images/model_comparison.png)
 
-**General Objective**
-Perform a detailed exploratory analysis of the selected dataset to understand its structure, identify patterns, detect anomalies, and establish a solid foundation for Machine Learning models.
+## Data
 
-**Specific Objectives**
+The project uses 1,894 trading days of adjusted closing prices. Each category is represented by one US-listed stock or fund.
 
-1. Describe the context and the scientific problem behind the challenge.
-2. Implement a data cleaning and preprocessing pipeline.
-3. Analyze numerical and categorical variables through statistics and visualizations.
-4. Identify relevant correlations, missing values, and outliers.
-5. Document findings and their implications for later modeling.
+| Rates | Financials | Energy | Emerging credit | Asia equity | Gold | Credit | Materials |
+|---|---|---|---|---|---|---|---|
+| IEF | MS | MPC | EMB | EWJ | GLD | JNK | XLB |
 
----
+## Method
 
-## Requirements
+1. **Models.** Each series is modelled separately, using only its own past prices. The GRU is written in PyTorch.
+2. **Validation.** Data are always split in time order. The most recent 15% before the test is used for validation, and each model is then trained again on all the data before the test.
+3. **Forecast.** The 48 days are forecast one at a time, and each forecast becomes an input for the next.
+4. **Comparison.** The error is the RMSE, divided by the RMSE of the baseline and averaged over the 64 cases.
 
-It is recommended to create a virtual environment and then install the dependencies:
+## Dashboard
+
+Built with Dash and Plotly. It has one tab to explore the series and one for each model. The interface is in Spanish.
+
+![GRU tab of the dashboard, showing gold](images/dashboard.png)
+
+## How to run
 
 ```bash
+git clone https://github.com/PabloSHerrera/Kaggle-Exploratory-Data-Analysis.git
+cd Kaggle-Exploratory-Data-Analysis
 pip install -r requirements.txt
+jupyter notebook ProyectoFinal.ipynb
 ```
 
-Main libraries:
+Run all the cells. The full comparison takes about 25 minutes on a two-core machine. The dashboard then opens at `http://127.0.0.1:8060`.
 
-* `numpy`
-* `pandas`
-* `matplotlib`
-* `seaborn`
-* `scipy`
-* `scikit-learn` (for additional analysis)
+## Files
 
----
+| File | Content |
+|---|---|
+| `ProyectoFinal.ipynb` | Main notebook: data preparation, exploration, models, comparison and dashboard |
+| `docs/` | Report and slides, in [English](docs/Final_Report_EN.pdf) ([slides](docs/Presentation_EN.pdf)) and [Spanish](docs/Informe_Final_ES.pdf) ([slides](docs/Presentacion_ES.pdf)) |
+| `proyecto2DS.ipynb` | Exploratory analysis of the full dataset |
+| `Modelados.ipynb` | First modelling experiments |
+| `train.csv`, `train_labels.csv`, `target_pairs.csv` | Challenge data |
 
-## How to Run
-
-1. Clone the repository:
-
-```bash
-   git clone https://github.com/PabloSHerrera/Kaggle-Exploratory-Data-Analysis.git
-   cd Kaggle-Exploratory-Data-Analysis
-```
-2. Open the notebooks.
-3. Run the preprocessing and exploratory analysis steps.
-
----
-
-## References
-
-* [Kaggle Competitions](https://www.kaggle.com/competitions)
+The notebooks are written in Spanish.
 
 ## Authors
 
-Michelle Mejía · Silvia Illescas · Pablo Herrera · Emilio Reyes
+Original project for the Data Science course (CC3084) at Universidad del Valle de Guatemala, 2025: Michelle Mejía, Silvia Illescas, Pablo Herrera and Emilio Reyes.
+
+Pablo Herrera built the GRU model and the dashboard, and maintains the current version (December 2026).
